@@ -195,7 +195,8 @@ class HTU21D:
         with self.i2c_device as i2c:
             i2c.write_then_readinto(self._buffer, self._buffer, out_end=1)
 
-        return self._buffer[0]
+        # the resolution is in bits 7 and 0 of the user register
+        return ((self._buffer[0] >> 6) & 0x02) | (self._buffer[0] & 0x01)
 
     @temp_rh_resolution.setter
     def temp_rh_resolution(self, value: int) -> None:
@@ -203,7 +204,7 @@ class HTU21D:
         with self.i2c_device as i2c:
             i2c.write_then_readinto(self._buffer, self._buffer, out_end=1)
 
-        register = (self._buffer[0] & 0xFE) | _TEMP_RH_RES[value]
+        register = (self._buffer[0] & 0x7E) | _TEMP_RH_RES[value]
 
         self._buffer[0] = 0xE6
         self._buffer[1] = register
